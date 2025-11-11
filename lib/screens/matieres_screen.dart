@@ -160,7 +160,7 @@ class _MatiereScreenState extends State<MatiereScreen> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Liste des matières'),
-        backgroundColor: Colors.purple,
+        backgroundColor: Color.fromARGB(255, 58, 183, 106),
       ),
       body: FutureBuilder<List<Matiere>>(
         future: futureMatieres,
@@ -185,7 +185,7 @@ class _MatiereScreenState extends State<MatiereScreen> {
                   child: ListTile(
                     leading: const Icon(
                       Icons.book_outlined,
-                      color: Colors.purple,
+                      color: Color.fromARGB(255, 58, 183, 106),
                     ),
                     title: Text(matiere.intMat),
                     subtitle: Text(matiere.description),
@@ -210,7 +210,7 @@ class _MatiereScreenState extends State<MatiereScreen> {
         },
       ),
       floatingActionButton: FloatingActionButton(
-        backgroundColor: Colors.purple,
+        backgroundColor: Color.fromARGB(255, 58, 183, 106),
         onPressed: () => _showMatiereDialog(),
         child: const Icon(Icons.add),
       ),

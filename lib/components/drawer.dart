@@ -1,68 +1,118 @@
 import 'package:flutter/material.dart';
-import 'package:tp7_front/screens/absences_screen.dart';
+import 'package:tp7_front/models/user.dart'; // Importez le modèle User
+import 'package:tp7_front/screens/classe_absence_screen';
+
 import 'package:tp7_front/screens/etudiants_screen.dart';
 import 'package:tp7_front/screens/formations_screen.dart';
 import 'package:tp7_front/screens/matieres_screen.dart';
+import 'package:tp7_front/screens/login.dart';
+import 'package:tp7_front/services/auth_service.dart';
 
 class AppDrawer extends StatelessWidget {
-  const AppDrawer({super.key});
+  final User user; // Nouvelle propriété requise
+  const AppDrawer({required this.user, super.key});
 
   @override
   Widget build(BuildContext context) {
+    const Color primaryColor = Color.fromARGB(255, 58, 183, 106);
+
+    // Fonction pour créer les éléments de la liste
+    Widget _buildDrawerItem(
+        {required String title,
+        required IconData icon,
+        required VoidCallback onTap}) {
+      return ListTile(
+        title: Text(title, style: const TextStyle(fontSize: 16)),
+        leading: Icon(icon, color: primaryColor),
+        onTap: onTap,
+      );
+    }
+
     return Drawer(
       child: ListView(
         padding: EdgeInsets.zero,
         children: [
-          const DrawerHeader(
-            decoration: BoxDecoration(color: Colors.purple),
-            child: Text(
-              'Menu de gestion',
-              style: TextStyle(color: Colors.white, fontSize: 24),
+          // En-tête du Drawer Amélioré
+          UserAccountsDrawerHeader(
+            accountName: Text(
+              'Nom Utilisateur',
+              style: const TextStyle(fontWeight: FontWeight.bold),
+            ),
+            accountEmail: Text(user.email ?? 'Email non disponible'),
+            currentAccountPicture: const CircleAvatar(
+              backgroundColor: Colors.white,
+              child: Icon(Icons.person, color: primaryColor, size: 40),
+            ),
+            decoration: const BoxDecoration(
+              color: primaryColor,
             ),
           ),
+
           // ✅ Formations
-          ListTile(
-            title: const Text('Formations'),
-            leading: const Icon(Icons.school_outlined),
+          _buildDrawerItem(
+            title: 'Formations',
+            icon: Icons.school,
             onTap: () {
+              Navigator.pop(context); // Ferme le drawer
               Navigator.push(
                 context,
                 MaterialPageRoute(
-                  builder: (context) => const FormationScreen(),
-                ),
+                    builder: (context) => const FormationScreen()),
               );
             },
           ),
+
           // ✅ Étudiants
-          ListTile(
-            title: const Text('Étudiants'),
-            leading: const Icon(Icons.person_outline),
+          _buildDrawerItem(
+            title: 'Étudiants',
+            icon: Icons.people,
             onTap: () {
+              Navigator.pop(context);
               Navigator.push(
                 context,
                 MaterialPageRoute(builder: (context) => const EtudiantScreen()),
               );
             },
           ),
-          //Absences
-          ListTile(
-            title: const Text('Absences'),
-            leading: const Icon(Icons.book_outlined),
+
+          // ✅ Matières
+          _buildDrawerItem(
+            title: 'Matières',
+            icon: Icons.book_rounded,
             onTap: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(builder: (context) => AbsenceScreen()),
-              );
-            },
-          ),
-          //Matieres
-          ListTile(
-            title: const Text('Matieres'),
-            leading: const Icon(Icons.book_outlined),
-            onTap: () {
+              Navigator.pop(context);
               Navigator.push(
                 context,
                 MaterialPageRoute(builder: (context) => MatiereScreen()),
+              );
+            },
+          ),
+
+          // ✅ Absences
+          _buildDrawerItem(
+            title: 'Absences',
+            icon: Icons.calendar_today,
+            onTap: () {
+              Navigator.pop(context);
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (context) => ClasseAbsenceScreen()),
+              );
+            },
+          ),
+
+          const Divider(height: 1), // Séparation fine
+
+          // 🚪 Logout
+          _buildDrawerItem(
+            title: 'Déconnexion',
+            icon: Icons.logout,
+            onTap: () async {
+              await AuthService.logout(); // Supprime le token
+              Navigator.pushAndRemoveUntil(
+                context,
+                MaterialPageRoute(builder: (context) => const Login()),
+                (route) => false,
               );
             },
           ),
