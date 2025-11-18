@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:tp7_front/components/drawer.dart'; // Assurez-vous que ce chemin est correct
 import 'package:tp7_front/models/user.dart';
 
-import 'package:tp7_front/screens/classe_absence_screen';
 import 'package:tp7_front/screens/classe_screen.dart';
+import 'package:tp7_front/screens/departement_list_screen.dart';
 import 'package:tp7_front/screens/etudiants_screen.dart';
 import 'package:tp7_front/screens/formations_screen.dart';
 import 'package:tp7_front/screens/matieres_screen.dart';
@@ -42,7 +42,7 @@ class Dashboard extends StatelessWidget {
       {
         'title': 'Absences',
         'icon': Icons.calendar_today,
-        'screen': ClasseAbsenceScreen()
+        'screen': DepartementListScreen()
       },
     ];
 

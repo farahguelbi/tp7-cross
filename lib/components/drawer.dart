@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:tp7_front/models/user.dart'; // Importez le modèle User
-import 'package:tp7_front/screens/classe_absence_screen';
+import 'package:tp7_front/screens/departement_list_screen.dart';
 
 import 'package:tp7_front/screens/etudiants_screen.dart';
 import 'package:tp7_front/screens/formations_screen.dart';
@@ -96,7 +96,8 @@ class AppDrawer extends StatelessWidget {
               Navigator.pop(context);
               Navigator.push(
                 context,
-                MaterialPageRoute(builder: (context) => ClasseAbsenceScreen()),
+                MaterialPageRoute(
+                    builder: (context) => DepartementListScreen()),
               );
             },
           ),

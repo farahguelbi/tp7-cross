@@ -1,10 +1,17 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
-import 'etudiant_absence_list_screen.dart'; // NOUVEL ÉCRAN
+import 'package:tp7_front/screens/etudiant_absence_list_screen.dart';
 
 class ClasseAbsenceScreen extends StatefulWidget {
-  const ClasseAbsenceScreen({super.key});
+  final int departementId;
+  final String departementNom;
+
+  const ClasseAbsenceScreen({
+    super.key,
+    required this.departementId,
+    required this.departementNom,
+  });
 
   @override
   State<ClasseAbsenceScreen> createState() => _ClasseAbsenceScreenState();
@@ -36,7 +43,8 @@ class _ClasseAbsenceScreenState extends State<ClasseAbsenceScreen> {
         final data = json.decode(res.body);
         setState(() {
           classes = data;
-          classes.sort((a, b) => (a["nomClass"] ?? "").compareTo(b["nomClass"] ?? ""));
+          classes.sort(
+              (a, b) => (a["nomClass"] ?? "").compareTo(b["nomClass"] ?? ""));
         });
       }
     } catch (e) {
@@ -74,12 +82,15 @@ class _ClasseAbsenceScreenState extends State<ClasseAbsenceScreen> {
             Text(
               "Classes disponibles (${classes.length})",
               style: TextStyle(
-                  fontSize: 18, fontWeight: FontWeight.bold, color: primaryColor),
+                  fontSize: 18,
+                  fontWeight: FontWeight.bold,
+                  color: primaryColor),
             ),
             const Divider(),
             Expanded(
               child: isLoading
-                  ? Center(child: CircularProgressIndicator(color: primaryColor))
+                  ? Center(
+                      child: CircularProgressIndicator(color: primaryColor))
                   : classes.isEmpty
                       ? const Center(child: Text("Aucune classe disponible."))
                       : ListView.builder(
@@ -92,13 +103,18 @@ class _ClasseAbsenceScreenState extends State<ClasseAbsenceScreen> {
                               child: ListTile(
                                 onTap: () => _navigateToEtudiantList(c),
                                 leading: CircleAvatar(
-                                  backgroundColor: primaryColor.withOpacity(0.1),
-                                  child: Icon(Icons.school, color: primaryColor),
+                                  backgroundColor:
+                                      primaryColor.withOpacity(0.1),
+                                  child:
+                                      Icon(Icons.school, color: primaryColor),
                                 ),
                                 title: Text(c["nomClass"] ?? "Classe inconnue",
-                                    style: const TextStyle(fontWeight: FontWeight.bold)),
-                                subtitle: Text("Capacité: ${c["nbr_etud"] ?? 0} étudiants"),
-                                trailing: const Icon(Icons.arrow_forward_ios, size: 16),
+                                    style: const TextStyle(
+                                        fontWeight: FontWeight.bold)),
+                                subtitle: Text(
+                                    "Capacité: ${c["nbr_etud"] ?? 0} étudiants"),
+                                trailing: const Icon(Icons.arrow_forward_ios,
+                                    size: 16),
                               ),
                             );
                           },

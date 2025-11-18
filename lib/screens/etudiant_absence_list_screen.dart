@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'absence_form_screen.dart'; // NOUVEL ÉCRAN
+import 'package:tp7_front/screens/classe_absence_screen.dart';
 
 class EtudiantAbsenceListScreen extends StatefulWidget {
   final int classeId;
