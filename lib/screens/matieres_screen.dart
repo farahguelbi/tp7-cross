@@ -33,7 +33,7 @@ class _MatiereScreenState extends State<MatiereScreen> {
     }
   }
 
-  Future<void> addMatiere(String intMat, String description) async {
+  /*Future<void> addMatiere(String intMat, String description) async {
     final response = await http.post(
       Uri.parse('http://10.0.2.2:8088/api/matieres/add'),
       headers: {'Content-Type': 'application/json'},
@@ -45,10 +45,31 @@ class _MatiereScreenState extends State<MatiereScreen> {
         futureMatieres = fetchMatieres();
       });
     } else {
-      throw Exception('Erreur lors de l\'ajout de la matière');
     }
-  }
+  }*/
+  Future<void> addMatiere(String intMat, String description) async {
+  final response = await http.post(
+    Uri.parse('http://10.0.2.2:8088/api/matieres'),
+    headers: {'Content-Type': 'application/json'},
+    body: jsonEncode({
+      'intMat': intMat,
+      'description': description,
+    }),
+  );
 
+  print("Status: ${response.statusCode}");
+  print("Body: ${response.body}");
+
+  if (response.statusCode == 200 || response.statusCode == 201) {
+    setState(() {
+      futureMatieres = fetchMatieres();
+    });
+  } else {
+    throw Exception("Erreur lors de l'ajout de la matière");
+  }
+}
+
+/*
   Future<void> updateMatiere(int id, String intMat, String description) async {
     final response = await http.put(
       Uri.parse('http://10.0.2.2:8088/api/matieres/edit/$id'),
@@ -63,7 +84,29 @@ class _MatiereScreenState extends State<MatiereScreen> {
     } else {
       throw Exception('Erreur lors de la modification');
     }
+  }*/
+  Future<void> updateMatiere(int id, String intMat, String description) async {
+  final response = await http.put(
+    Uri.parse('http://10.0.2.2:8088/api/matieres/$id'),
+    headers: {'Content-Type': 'application/json'},
+    body: json.encode({
+      'intMat': intMat,
+      'description': description
+    }),
+  );
+
+  print("Status: ${response.statusCode}");
+  print("Body: ${response.body}");
+
+  if (response.statusCode == 200) {
+    setState(() {
+      futureMatieres = fetchMatieres();
+    });
+  } else {
+    throw Exception('Erreur lors de la modification');
   }
+}
+
 
   Future<void> deleteMatiere(int id) async {
     final response = await http.delete(

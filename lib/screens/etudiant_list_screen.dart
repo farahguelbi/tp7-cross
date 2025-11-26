@@ -17,11 +17,19 @@ class EtudiantListScreen extends StatefulWidget {
 }
 
 class _EtudiantListScreenState extends State<EtudiantListScreen> {
+  // --- Palette de Couleurs (Bordeaux Cacao - Thème Clair) ---
+  final Color primaryColor = const Color(0xFF7B1FA2); // Prune/Bordeaux Profond
+  final Color accentColor = const Color(0xFFFFB300); // Ambre Chaud (pour icônes/accents)
+  final Color backgroundColor = const Color(0xFFFAFAFA); // Fond très clair
+  final Color cardColor = const Color(0xFFFFFFFF); // Couleur de carte sur fond clair
+  final Color textColor = const Color(0xFF212121); // Texte sombre
+  final Color hintColor = const Color(0xFF757575); // Texte d'indice
+  final Color errorColor = const Color(0xFFD32F2F); // Rouge classique
+  
   List etudiants = [];
   final GlobalKey<FormState> _etudiantFormKey = GlobalKey<FormState>();
 
   final String baseUrl = "http://10.0.2.2:8088";
-  final Color primaryColor = const Color.fromARGB(255, 58, 183, 106);
 
   @override
   void initState() {
@@ -39,6 +47,7 @@ class _EtudiantListScreenState extends State<EtudiantListScreen> {
       if (res.statusCode == 200) {
         setState(() {
           etudiants = json.decode(res.body);
+          // Tri par nom
           etudiants.sort((a, b) => (a["nom"] ?? "").compareTo(b["nom"] ?? ""));
         });
       } else {
@@ -111,6 +120,24 @@ class _EtudiantListScreenState extends State<EtudiantListScreen> {
   }
 
   // --- Fonctions d'UI ---
+  
+  // Style de décoration pour les champs de formulaire (centralisé)
+  InputDecoration _inputDecoration(String label, IconData icon) {
+    return InputDecoration(
+      labelText: label,
+      labelStyle: TextStyle(color: primaryColor),
+      hintStyle: TextStyle(color: hintColor),
+      prefixIcon: Icon(icon, color: primaryColor),
+      border: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(10.0),
+        borderSide: BorderSide(color: hintColor),
+      ),
+      focusedBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(10.0),
+        borderSide: BorderSide(color: primaryColor, width: 2.0),
+      ),
+    );
+  }
 
   void showEtudiantDialog({Map? etudiant}) {
     final prenomController = TextEditingController(text: etudiant?["prenom"]);
@@ -122,39 +149,56 @@ class _EtudiantListScreenState extends State<EtudiantListScreen> {
     showDialog(
       context: context,
       builder: (_) => AlertDialog(
-        title: Text(isEditing ? "Modifier étudiant" : "Ajouter un étudiant",
-            style: TextStyle(color: primaryColor)),
+        backgroundColor: cardColor,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
+        title: Text(isEditing ? "✏️ Modifier étudiant" : "➕ Ajouter un étudiant",
+            style: TextStyle(color: primaryColor, fontWeight: FontWeight.bold)),
         content: SingleChildScrollView(
           child: Form(
             key: _etudiantFormKey,
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                _buildTextFormField(prenomController, "Prénom"),
-                _buildTextFormField(nomController, "Nom"),
-                _buildTextFormField(lieuController, "Lieu de naissance"),
+                _buildTextFormField(prenomController, "Prénom", Icons.person_outline),
+                _buildTextFormField(nomController, "Nom", Icons.person_outline),
+                _buildTextFormField(lieuController, "Lieu de naissance", Icons.location_on_outlined),
                 // Champ Date de Naissance
-                TextFormField(
-                  controller: dateController,
-                  readOnly: true,
-                  decoration: const InputDecoration(
-                    labelText: "Date de naissance",
-                    icon: Icon(Icons.calendar_today),
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 8.0),
+                  child: TextFormField(
+                    controller: dateController,
+                    readOnly: true,
+                    decoration: _inputDecoration("Date de naissance", Icons.calendar_today_rounded),
+                    validator: (val) =>
+                        val == null || val.isEmpty ? "Champ obligatoire" : null,
+                    onTap: () async {
+                      final picked = await showDatePicker(
+                        context: context,
+                        initialDate: DateTime.now(),
+                        firstDate: DateTime(1970),
+                        lastDate: DateTime.now(),
+                        builder: (context, child) {
+                          return Theme(
+                            // Utilise le thème pour le DatePicker
+                            data: ThemeData.light().copyWith(
+                              colorScheme: ColorScheme.light(
+                                primary: primaryColor, // Couleur principale
+                                onPrimary: Colors.white,
+                                surface: cardColor,
+                                onSurface: textColor,
+                              ),
+                              dialogBackgroundColor: cardColor,
+                            ),
+                            child: child!,
+                          );
+                        },
+                      );
+                      if (picked != null) {
+                        dateController.text =
+                            picked.toIso8601String().split('T')[0];
+                      }
+                    },
                   ),
-                  validator: (val) =>
-                      val == null || val.isEmpty ? "Champ obligatoire" : null,
-                  onTap: () async {
-                    final picked = await showDatePicker(
-                      context: context,
-                      initialDate: DateTime.now(),
-                      firstDate: DateTime(1970),
-                      lastDate: DateTime.now(),
-                    );
-                    if (picked != null) {
-                      dateController.text =
-                          picked.toIso8601String().split('T')[0];
-                    }
-                  },
                 ),
               ],
             ),
@@ -163,7 +207,7 @@ class _EtudiantListScreenState extends State<EtudiantListScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text("Annuler"),
+            child: Text("Annuler", style: TextStyle(color: hintColor)),
           ),
           ElevatedButton(
             onPressed: () {
@@ -178,7 +222,8 @@ class _EtudiantListScreenState extends State<EtudiantListScreen> {
                 Navigator.pop(context);
               }
             },
-            style: ElevatedButton.styleFrom(backgroundColor: primaryColor),
+            style: ElevatedButton.styleFrom(
+                backgroundColor: primaryColor, foregroundColor: Colors.white),
             child: Text(isEditing ? "Modifier" : "Ajouter"),
           ),
         ],
@@ -186,12 +231,13 @@ class _EtudiantListScreenState extends State<EtudiantListScreen> {
     );
   }
 
-  Widget _buildTextFormField(TextEditingController controller, String label) {
+  Widget _buildTextFormField(TextEditingController controller, String label, IconData icon) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 8.0),
       child: TextFormField(
         controller: controller,
-        decoration: InputDecoration(labelText: label),
+        decoration: _inputDecoration(label, icon),
+        style: TextStyle(color: textColor),
         validator: (val) =>
             val == null || val.isEmpty ? "Champ obligatoire" : null,
       ),
@@ -203,12 +249,16 @@ class _EtudiantListScreenState extends State<EtudiantListScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: backgroundColor,
       appBar: AppBar(
         title: Text("Étudiants - ${widget.classeNom} "),
         backgroundColor: primaryColor,
+        foregroundColor: Colors.white,
+        centerTitle: true,
+        elevation: 0,
       ),
       body: Padding(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(18),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -218,60 +268,70 @@ class _EtudiantListScreenState extends State<EtudiantListScreen> {
               children: [
                 Text("Liste des étudiants (${etudiants.length})",
                     style: TextStyle(
-                        fontSize: 18,
+                        fontSize: 20,
                         fontWeight: FontWeight.bold,
                         color: primaryColor)),
                 ElevatedButton.icon(
                   onPressed: () => showEtudiantDialog(),
-                  icon: const Icon(Icons.person_add, size: 18),
+                  icon: const Icon(Icons.person_add_alt_1_rounded, size: 20),
                   label: const Text("Ajouter"),
                   style: ElevatedButton.styleFrom(
                       backgroundColor: primaryColor,
-                      foregroundColor: Colors.white),
+                      foregroundColor: Colors.white,
+                      shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(8))),
                 ),
               ],
             ),
-            const Divider(),
+            const SizedBox(height: 10),
+            Divider(color: primaryColor.withOpacity(0.3), thickness: 1.5),
 
             // --- Liste des étudiants ---
             Expanded(
               child: etudiants.isEmpty
-                  ? const Center(
-                      child: Text("Aucun étudiant inscrit dans cette classe."))
+                  ? Center(
+                      child: Text("Aucun étudiant inscrit dans cette classe.",
+                          style: TextStyle(color: hintColor)))
                   : ListView.builder(
                       itemCount: etudiants.length,
                       itemBuilder: (context, index) {
                         final e = etudiants[index];
                         return Card(
-                          elevation: 3,
+                          elevation: 4,
+                          color: cardColor,
+                          shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12)),
                           margin: const EdgeInsets.symmetric(vertical: 8),
                           child: ListTile(
                             contentPadding: const EdgeInsets.symmetric(
-                                vertical: 4, horizontal: 16),
+                                vertical: 8, horizontal: 16),
                             leading: CircleAvatar(
-                              backgroundColor: primaryColor.withOpacity(0.1),
-                              child: Icon(Icons.person_outline,
-                                  color: primaryColor),
+                              backgroundColor: primaryColor.withOpacity(0.15),
+                              child: Icon(Icons.school,
+                                  color: primaryColor, size: 24),
                             ),
                             title: Text(
-                              "${e["prenom"] ?? ""} ${e["nom"] ?? ""}",
-                              style:
-                                  const TextStyle(fontWeight: FontWeight.bold),
+                              "${e["prenom"] ?? ""} **${e["nom"] ?? ""}**",
+                              style: TextStyle(
+                                  fontWeight: FontWeight.w600, color: textColor),
                             ),
                             subtitle: Text(
-                                "Né le: ${e["dateNais"] ?? "?"} à ${e["lieuNais"] ?? "?"}"),
+                                "NCE: ${e["id"] ?? "?"} | Né le: ${e["dateNais"] ?? "?"} à ${e["lieuNais"] ?? "?"}",
+                                style: TextStyle(color: hintColor)),
                             trailing: Row(
                               mainAxisSize: MainAxisSize.min,
                               children: [
+                                // Icône Modifier (utilise accentColor)
                                 IconButton(
-                                  icon: const Icon(Icons.edit,
-                                      color: Colors.blueAccent),
+                                  icon: Icon(Icons.edit_note_rounded,
+                                      color: accentColor),
                                   onPressed: () =>
                                       showEtudiantDialog(etudiant: e),
                                 ),
+                                // Icône Supprimer (utilise errorColor)
                                 IconButton(
-                                  icon: const Icon(Icons.delete,
-                                      color: Colors.red),
+                                  icon: Icon(Icons.delete_forever_rounded,
+                                      color: errorColor),
                                   onPressed: () {
                                     if (e["id"] != null) {
                                       deleteEtudiant(e["id"]);
